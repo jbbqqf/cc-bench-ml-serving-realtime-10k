@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+.envrc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# downloaded SavedModels / local model cache
+/model_cache/
+*.pb
+saved_model/
+variables/
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+# local junk
+*.log

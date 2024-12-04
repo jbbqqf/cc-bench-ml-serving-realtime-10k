@@ -1,0 +1,11 @@
+# Deps for the Pulse monitoring Streamlit app. This is a *separate* surface from
+# the serving image -- it runs on an internal Cloud Run instance the on-call uses
+# to eyeball latency / traffic / drift. Pinned loosely, same as the service.
+#
+# NOTE: we depend on the `pulse` package only for config (project/dataset names),
+# never for the serving extras. Install with `pip install -e ..[dev]` alongside.
+streamlit>=1.33,<2.0
+pandas>=2.1
+google-cloud-bigquery>=3.14
+db-dtypes>=1.2          # so bq -> pandas keeps DATE/TIMESTAMP dtypes
+altair>=5.1             # streamlit's default chart lib; we use it for a couple panels
