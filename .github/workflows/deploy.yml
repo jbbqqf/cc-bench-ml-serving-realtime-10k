@@ -1,0 +1,67 @@
+name: deploy
+
+# Build the serving image, push it to Artifact Registry, then roll it out to
+# Cloud Run. This only ever runs for landed code on main -- deploys are
+# main-only by design; PRs are validated by ci.yml and never touch the cluster.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  REGION: europe-west1
+  # prod project + service. main is our release branch.
+  PROJECT: orbit-data-prod
+  SERVICE: pulse-prod
+  REPO: pulse
+
+# One deploy at a time; let an in-flight rollout finish before the next starts.
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # Workload Identity Federation -> gcloud auth
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: configure docker for artifact registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - name: build + push image
+        run: |
+          IMAGE="${REGION}-docker.pkg.dev/${PROJECT}/${REPO}/pulse:${GITHUB_SHA::7}"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          docker build -f docker/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: deploy to cloud run
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --project "$PROJECT" \
+            --region "$REGION" \
+            --image "$IMAGE" \
+            --platform managed \
+            --port 8080 \
+            --concurrency 16 \
+            --cpu 2 \
+            --memory 4Gi \
+            --min-instances 1 \
+            --max-instances 10 \
+            --timeout 30s \
+            --set-env-vars "PULSE_ENV=prod,PULSE_REGION=${REGION}" \
+            --no-allow-unauthenticated

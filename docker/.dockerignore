@@ -1,0 +1,28 @@
+# Keep the build context lean -- this lives in docker/ but build is run from the
+# repo root (see scripts/deploy.sh), so paths are repo-relative.
+.git
+.github
+**/__pycache__
+*.py[cod]
+*.egg-info
+.venv
+venv
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+# downloaded SavedModels / local caches -- never ship these into the image
+model_cache
+/tmp/pulse-models
+*.pb
+saved_model
+# tests + docs aren't needed at runtime
+tests
+*.md
+!README.md
+# editor / local junk
+.env
+.envrc
+*.log
+.DS_Store
