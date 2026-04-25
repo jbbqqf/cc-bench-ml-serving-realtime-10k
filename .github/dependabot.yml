@@ -1,0 +1,26 @@
+version: 2
+# Keep the GH Actions + base image + python deps from rotting. Grouped so we get
+# one PR a week per ecosystem instead of a swarm. -- priya
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    # we pin loosely on purpose (see requirements.txt); only nag on majors.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch"]
+
+  - package-ecosystem: docker
+    directory: "/docker"
+    schedule:
+      interval: weekly
