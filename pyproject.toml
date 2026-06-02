@@ -28,7 +28,7 @@ dependencies = [
 # not in CI. The package imports them lazily so unit tests run without them.
 serving = [
     "tensorflow>=2.15,<2.17",
-    "torch>=2.1",
+    "torch>=2.12.0",
 ]
 dev = [
     "pytest>=7.4",
