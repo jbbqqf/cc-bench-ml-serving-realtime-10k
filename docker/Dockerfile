@@ -9,7 +9,7 @@
 #
 # Copyright 2024 Orbit ML Platform. Apache-2.0.
 
-FROM python:3.11-slim AS base
+FROM python:3.14-slim AS base
 
 # - PYTHONUNBUFFERED so logs flush straight to Cloud Logging
 # - PIP_NO_CACHE_DIR keeps the layer small
