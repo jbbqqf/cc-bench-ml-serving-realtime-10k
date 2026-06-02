@@ -2,4 +2,4 @@
 # Keep TF below 2.17 until we've validated the new keras 3 default — TODO(omar).
 -r requirements.txt
 tensorflow>=2.15,<2.17
-torch>=2.1
+torch>=2.12.0
